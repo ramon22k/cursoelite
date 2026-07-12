@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
-import { requireUser } from '@/lib/auth/guards'
+import { requireUser, toAuthClient } from '@/lib/auth/guards'
 
 export default async function DashboardPage() {
   const supabase = await createClient()
-  const result = await requireUser(supabase)
+  const result = await requireUser(toAuthClient(supabase))
 
   if (!result.ok) {
     redirect('/login')

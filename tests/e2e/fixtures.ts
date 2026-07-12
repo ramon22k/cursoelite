@@ -1,4 +1,12 @@
+import { config } from 'dotenv'
 import { createClient } from '@supabase/supabase-js'
+
+// A suíte de testes do Playwright roda como um processo Node comum, que
+// (diferente do `next dev`/`next build`) não carrega `.env.local`
+// automaticamente — e o próprio `dotenv/config` por padrão só carrega
+// `.env`, não `.env.local`. Por isso o path precisa ser explícito aqui,
+// para que NEXT_PUBLIC_SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY cheguem.
+config({ path: '.env.local' })
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY!

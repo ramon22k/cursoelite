@@ -16,23 +16,41 @@ create policy "users can update own profile"
   on public.profiles for update
   using (auth.uid() = id);
 
+-- Uma policy em `profiles` não pode fazer `exists (select 1 from profiles ...)`
+-- diretamente: para planejar essa subquery, o Postgres reaplica as policies de
+-- SELECT de `profiles` à própria subquery — incluindo esta mesma policy — e
+-- recursa sem parar ("infinite recursion detected in policy for relation
+-- profiles"). `is_admin()` quebra o ciclo: por ser SECURITY DEFINER, a leitura
+-- interna roda como o dono da tabela, que ignora RLS por padrão.
+create function public.is_admin()
+returns boolean
+language plpgsql
+security definer
+set search_path = public
+stable
+as $$
+begin
+  return exists (
+    select 1 from public.profiles where id = auth.uid() and role = 'admin'
+  );
+end;
+$$;
+
+-- `authenticated` precisa de EXECUTE aqui: a própria policy roda como o
+-- usuário autenticado fazendo a query, então ele precisa poder chamar a
+-- função (o SECURITY DEFINER só afeta o que a função enxerga por dentro,
+-- não quem pode chamá-la). `anon` não precisa — revogado abaixo.
+revoke execute on function public.is_admin() from public;
+grant execute on function public.is_admin() to authenticated;
+revoke execute on function public.is_admin() from anon;
+
 create policy "admins can view all profiles"
   on public.profiles for select
-  using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.role = 'admin'
-    )
-  );
+  using (public.is_admin());
 
 create policy "admins can update all profiles"
   on public.profiles for update
-  using (
-    exists (
-      select 1 from public.profiles p
-      where p.id = auth.uid() and p.role = 'admin'
-    )
-  );
+  using (public.is_admin());
 
 -- Sem isso, a policy "users can update own profile" permitiria que qualquer
 -- vendedor chamasse a API do Supabase diretamente (fora do Next.js) e
@@ -81,9 +99,13 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Funções em `public` que fazem SECURITY DEFINER ficam expostas por padrão
--- via PostgREST (ex: POST /rest/v1/rpc/handle_new_user), porque toda função
--- recebe EXECUTE de `public` (o pseudo-role) por padrão no Postgres. Como
--- essas duas só existem para rodar dentro de um trigger, não têm utilidade
--- nenhuma chamadas diretamente — e não devem ficar reachable como RPC.
+-- via PostgREST (ex: POST /rest/v1/rpc/handle_new_user), tanto pelo grant
+-- padrão do Postgres a `public` (o pseudo-role) quanto pelos default
+-- privileges que o Supabase concede direto a `anon`/`authenticated` em
+-- funções novas do schema `public`. Como estas duas só existem para rodar
+-- dentro de um trigger — chamadas fora desse contexto, o Postgres já rejeita
+-- com "trigger functions can only be called as triggers" — não têm utilidade
+-- nenhuma expostas como RPC, e revogar os dois mecanismos evita o alerta do
+-- linter de segurança do Supabase.
 revoke execute on function public.handle_new_user() from public;
 revoke execute on function public.prevent_self_privilege_escalation() from public;

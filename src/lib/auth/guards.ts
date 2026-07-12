@@ -13,13 +13,7 @@ export type AuthClient = {
   auth: {
     getUser: () => Promise<{ data: { user: { id: string } | null } }>
   }
-  from: (table: string) => {
-    select: (columns: string) => {
-      eq: (column: string, value: string) => {
-        single: () => Promise<{ data: Profile | null }>
-      }
-    }
-  }
+  from: (table: string) => any
 }
 
 export async function requireUser(supabase: AuthClient): Promise<GuardResult> {

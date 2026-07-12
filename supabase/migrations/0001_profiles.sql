@@ -63,9 +63,7 @@ language plpgsql
 security definer set search_path = public
 as $$
 begin
-  if not exists (
-    select 1 from public.profiles where id = auth.uid() and role = 'admin'
-  ) then
+  if not public.is_admin() then
     new.role := old.role;
     new.ativo := old.ativo;
   end if;
@@ -99,13 +97,13 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_user();
 
 -- Funções em `public` que fazem SECURITY DEFINER ficam expostas por padrão
--- via PostgREST (ex: POST /rest/v1/rpc/handle_new_user), tanto pelo grant
--- padrão do Postgres a `public` (o pseudo-role) quanto pelos default
--- privileges que o Supabase concede direto a `anon`/`authenticated` em
--- funções novas do schema `public`. Como estas duas só existem para rodar
--- dentro de um trigger — chamadas fora desse contexto, o Postgres já rejeita
--- com "trigger functions can only be called as triggers" — não têm utilidade
--- nenhuma expostas como RPC, e revogar os dois mecanismos evita o alerta do
--- linter de segurança do Supabase.
-revoke execute on function public.handle_new_user() from public;
-revoke execute on function public.prevent_self_privilege_escalation() from public;
+-- via PostgREST (ex: POST /rest/v1/rpc/handle_new_user), por dois mecanismos
+-- independentes: o grant padrão do Postgres a `public` (o pseudo-role, dado a
+-- toda função nova) e os default privileges que o Supabase concede direto a
+-- `anon`/`authenticated` em funções novas do schema `public`. Revogar só um
+-- dos dois não é suficiente — é preciso revogar ambos, como abaixo. Como
+-- estas duas funções só existem para rodar dentro de um trigger (chamadas
+-- fora desse contexto o Postgres já rejeita com "trigger functions can only
+-- be called as triggers"), não têm utilidade nenhuma expostas como RPC.
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
+revoke execute on function public.prevent_self_privilege_escalation() from public, anon, authenticated;

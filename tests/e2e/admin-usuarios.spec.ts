@@ -122,7 +122,7 @@ test.describe('desativação em sessão ativa', () => {
     // barrar o acesso mesmo com o cookie de sessão ainda presente.
     await page.goto('/dashboard')
     await expect(page).toHaveURL(/\/login\?erro=conta-desativada/)
-    await expect(page.getByRole('alert')).toHaveText(
+    await expect(page.locator('form').getByRole('alert')).toHaveText(
       'Conta desativada. Fale com o administrador.'
     )
 

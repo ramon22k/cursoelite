@@ -26,9 +26,17 @@ export async function createTestUser(opts: {
     email: opts.email,
     password: opts.password,
     email_confirm: true,
-    user_metadata: { nome: opts.nome, role: opts.role },
+    user_metadata: { nome: opts.nome },
   })
   if (error || !data.user) throw error ?? new Error('failed to create test user')
+
+  // handle_new_user() sempre cria o profile como 'vendedor', ignorando
+  // qualquer role vindo do metadata (fix de segurança que impede escalação
+  // de privilégio via cadastro público) - promover a admin exige este
+  // UPDATE explícito, com a service_role key.
+  if (opts.role === 'admin') {
+    await adminClient.from('profiles').update({ role: 'admin' }).eq('id', data.user.id)
+  }
 
   if (opts.ativo === false) {
     await adminClient.from('profiles').update({ ativo: false }).eq('id', data.user.id)

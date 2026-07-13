@@ -34,7 +34,7 @@ test.describe('login', () => {
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Senha').fill('senhaerrada')
     await page.getByRole('button', { name: 'Entrar' }).click()
-    await expect(page.getByRole('alert')).toHaveText('Email ou senha incorretos.')
+    await expect(page.locator('form').getByRole('alert')).toHaveText('Email ou senha incorretos.')
     await expect(page).toHaveURL('/login')
   })
 })
@@ -64,7 +64,7 @@ test.describe('conta desativada', () => {
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Senha').fill(password)
     await page.getByRole('button', { name: 'Entrar' }).click()
-    await expect(page.getByRole('alert')).toHaveText(
+    await expect(page.locator('form').getByRole('alert')).toHaveText(
       'Conta desativada. Fale com o administrador.'
     )
   })

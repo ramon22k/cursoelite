@@ -27,14 +27,20 @@ test.describe('redefinição de senha', () => {
     const { data, error } = await adminClient.auth.admin.generateLink({
       type: 'recovery',
       email,
-      options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm?next=/redefinir-senha`,
-      },
     })
     expect(error).toBeNull()
     if (!data?.properties) throw new Error('failed to generate recovery link')
 
-    await page.goto(data.properties.action_link)
+    // `action_link` usa o fluxo implícito (tokens no fragmento da URL) por
+    // padrão em links gerados via Admin API - não existe, nesse caso, um
+    // code_verifier PKCE em navegador nenhum para casar com um `?code=`, já
+    // que ninguém chamou resetPasswordForEmail por um navegador de verdade.
+    // Por isso navegamos direto para /auth/confirm com hashed_token + type,
+    // que exercita o branch verifyOtp (não-PKCE) da rota, em vez do
+    // action_link em si.
+    await page.goto(
+      `/auth/confirm?token_hash=${data.properties.hashed_token}&type=recovery&next=/redefinir-senha`
+    )
     await expect(page).toHaveURL(/\/redefinir-senha/)
 
     await page.getByLabel('Nova senha').fill(senhaNova)

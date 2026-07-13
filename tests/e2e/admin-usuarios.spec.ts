@@ -130,7 +130,7 @@ test.describe('desativação em sessão ativa', () => {
     // segunda visita a /dashboard deve ser barrada novamente, e não
     // "passar" por causa de um cookie de sessão obsoleto ainda presente.
     await page.goto('/dashboard')
-    await expect(page).toHaveURL(/\/login/)
+    await expect(page).toHaveURL(/\/login\?redirect=%2Fdashboard/)
 
     await adminClient.from('profiles').update({ ativo: true }).eq('id', userId)
   })

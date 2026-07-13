@@ -57,13 +57,23 @@ create policy "admins can update all profiles"
 -- alterasse o próprio role para 'admin' ou reativasse a própria conta
 -- (ativo = true). Este trigger força role/ativo a permanecerem inalterados
 -- em qualquer UPDATE feito por quem não é admin.
+--
+-- A condição `auth.uid() is not null` deixa passar chamadas feitas com a
+-- service_role key (ex: o script de bootstrap do primeiro admin promovendo
+-- role para 'admin' via UPDATE) - nessas chamadas não há JWT de usuário, logo
+-- auth.uid() é null. Isso é seguro: a service_role já ignora RLS na tabela
+-- inteira, então esta trigger nunca existiu para restringi-la. Uma chamada
+-- verdadeiramente anônima (sem sessão) também teria auth.uid() null, mas
+-- nunca chega a este trigger - a policy "users can update own profile"
+-- (using auth.uid() = id) já barra o UPDATE antes, já que nenhuma linha tem
+-- id = null.
 create function public.prevent_self_privilege_escalation()
 returns trigger
 language plpgsql
 security definer set search_path = public
 as $$
 begin
-  if not public.is_admin() then
+  if auth.uid() is not null and not public.is_admin() then
     new.role := old.role;
     new.ativo := old.ativo;
   end if;
@@ -75,6 +85,14 @@ create trigger enforce_profile_field_permissions
   before update on public.profiles
   for each row execute function public.prevent_self_privilege_escalation();
 
+-- `role` é sempre 'vendedor' aqui, nunca lido de raw_user_meta_data: esse
+-- metadata é fornecido por quem chama auth.admin.createUser (Admin API,
+-- confiável) OU auth.signUp (anon key, não confiável), e este trigger não
+-- tem como distinguir as duas origens. Se o cadastro público estiver
+-- habilitado no painel, confiar no metadata deixaria qualquer pessoa se
+-- cadastrar com data: { role: 'admin' } e virar admin de verdade. Promover
+-- alguém a admin exige um UPDATE explícito subsequente com a service_role
+-- key (ver scripts/bootstrap-admin.mjs), nunca o valor vindo do signup.
 create function public.handle_new_user()
 returns trigger
 language plpgsql
@@ -85,7 +103,7 @@ begin
   values (
     new.id,
     coalesce(new.raw_user_meta_data->>'nome', ''),
-    coalesce(new.raw_user_meta_data->>'role', 'vendedor'),
+    'vendedor',
     true
   );
   return new;

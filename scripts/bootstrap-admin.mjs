@@ -1,5 +1,9 @@
-import 'dotenv/config'
+import { config } from 'dotenv'
 import { createClient } from '@supabase/supabase-js'
+
+// `dotenv/config` por padrão só carrega `.env`, não `.env.local` - mesmo
+// problema já visto em tests/e2e/fixtures.ts (Task 13).
+config({ path: '.env.local' })
 
 const [, , email, password, nome] = process.argv
 

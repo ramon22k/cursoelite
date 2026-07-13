@@ -17,4 +17,8 @@ describe('safeRedirectPath', () => {
   it('falls back to /dashboard for an empty value', () => {
     expect(safeRedirectPath('')).toBe('/dashboard')
   })
+
+  it('falls back to /dashboard for a backslash after the leading slash', () => {
+    expect(safeRedirectPath('/\\evil.example')).toBe('/dashboard')
+  })
 })

@@ -18,11 +18,23 @@ const { data, error } = await supabase.auth.admin.createUser({
   email,
   password,
   email_confirm: true,
-  user_metadata: { nome, role: 'admin' },
+  user_metadata: { nome },
 })
 
 if (error) {
   console.error('Erro ao criar admin:', error.message)
+  process.exit(1)
+}
+
+// O trigger handle_new_user() sempre cria o profile com role='vendedor';
+// a promoção a admin precisa de um UPDATE explícito com a service_role key.
+const { error: promoteError } = await supabase
+  .from('profiles')
+  .update({ role: 'admin' })
+  .eq('id', data.user.id)
+
+if (promoteError) {
+  console.error('Erro ao promover usuário a admin:', promoteError.message)
   process.exit(1)
 }
 

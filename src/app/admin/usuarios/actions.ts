@@ -47,6 +47,10 @@ export async function toggleAtivo(userId: string, ativo: boolean): Promise<Toggl
   const guard = await requireAdmin(toAuthClient(supabase))
   if (!guard.ok) return { error: 'Acesso negado.' }
 
+  if (userId === guard.profile.id && ativo === false) {
+    return { error: 'Você não pode desativar sua própria conta.' }
+  }
+
   const { error } = await supabase.from('profiles').update({ ativo }).eq('id', userId)
   if (error) {
     return { error: 'Não foi possível atualizar o status do usuário.' }

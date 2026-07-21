@@ -26,7 +26,7 @@ export type EstadoOrcamento = {
 
 const ESTADO_INICIAL: EstadoOrcamento = {
   numero: '',
-  data: new Date().toISOString().slice(0, 10),
+  data: '',
   cliente: { nome: '', documento: '', contato: '' },
   itens: [],
   fretePercent: 0,
@@ -36,9 +36,13 @@ const ESTADO_INICIAL: EstadoOrcamento = {
   rodape: { validadeDias: '15', condicaoPagamento: '', prazoEntrega: '', observacoes: '' },
 }
 
+function estadoInicial(): EstadoOrcamento {
+  return { ...ESTADO_INICIAL, data: new Date().toISOString().slice(0, 10) }
+}
+
 export default function OrcamentoEditor() {
   const { empresa, setEmpresa } = useEmpresa()
-  const [o, setO] = useState<EstadoOrcamento>(ESTADO_INICIAL)
+  const [o, setO] = useState<EstadoOrcamento>(estadoInicial)
 
   const totais = useMemo(
     () =>
@@ -68,7 +72,7 @@ export default function OrcamentoEditor() {
           <button type="button" className="border rounded px-4 py-2 bg-black text-white" onClick={() => window.print()}>
             Gerar PDF
           </button>
-          <button type="button" className="border rounded px-4 py-2" onClick={() => setO(ESTADO_INICIAL)}>
+          <button type="button" className="border rounded px-4 py-2" onClick={() => { if (window.confirm('Limpar todo o orçamento?')) setO(estadoInicial()) }}>
             Limpar
           </button>
         </header>

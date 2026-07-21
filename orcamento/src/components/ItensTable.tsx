@@ -13,6 +13,12 @@ export const ITEM_CHAPA_NOVO: Item = {
   tipo: 'chapa', nome: '', qtd: 1, precoChapa: 0, ipiPercent: 0,
 }
 
+function novoId(): string {
+  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`
+}
+
 export default function ItensTable({
   itens,
   onChange,
@@ -38,10 +44,10 @@ export default function ItensTable({
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold">Itens</h2>
         <div className="flex gap-2">
-          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_M2_NOVO, id: crypto.randomUUID() }])}>
+          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_M2_NOVO, id: novoId() }])}>
             + Item por m²
           </button>
-          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_CHAPA_NOVO, id: crypto.randomUUID() }])}>
+          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_CHAPA_NOVO, id: novoId() }])}>
             + Chapa inteira
           </button>
         </div>

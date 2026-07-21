@@ -15,5 +15,6 @@ body {
 @media print {
   .no-print { display: none !important; }
   .print-only { display: block !important; }
+  main { display: block !important; }
 }
 .print-only { display: none; }

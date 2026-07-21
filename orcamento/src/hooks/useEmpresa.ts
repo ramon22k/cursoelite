@@ -34,12 +34,13 @@ export function useEmpresa() {
     }
   }, [])
 
-  function setEmpresa(e: Empresa) {
+  function setEmpresa(e: Empresa): boolean {
     setEmpresaState(e)
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(e))
+      return true
     } catch {
-      // ignora
+      return false
     }
   }
 

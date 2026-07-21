@@ -1,12 +1,12 @@
 'use client'
 
 import { useMemo, useState } from 'react'
-import type { Desconto, Item } from '@/lib/calc'
+import type { Desconto } from '@/lib/calc'
 import { calcularOrcamento } from '@/lib/calc'
 import { useEmpresa } from '@/hooks/useEmpresa'
 import EmpresaConfig from '@/components/EmpresaConfig'
 import ClienteForm, { type Cliente } from '@/components/ClienteForm'
-import ItensTable from '@/components/ItensTable'
+import ItensTable, { type ItemComId } from '@/components/ItensTable'
 import AcrescimosForm from '@/components/AcrescimosForm'
 import RodapeForm, { type Rodape } from '@/components/RodapeForm'
 import ResumoTotais from '@/components/ResumoTotais'
@@ -15,7 +15,7 @@ export type EstadoOrcamento = {
   numero: string
   data: string
   cliente: Cliente
-  itens: Item[]
+  itens: ItemComId[]
   fretePercent: number
   seguroPercent: number
   custosAdicionais: number

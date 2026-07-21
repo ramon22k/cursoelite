@@ -4,6 +4,8 @@ import type { Item } from '@/lib/calc'
 import { areaItem, valorItem } from '@/lib/calc'
 import { formatBRL, formatNumero, parseNumero } from '@/lib/format'
 
+export type ItemComId = Item & { id: string }
+
 export const ITEM_M2_NOVO: Item = {
   tipo: 'm2', nome: '', comprimento: 0, altura: 0, qtdChapas: 1, precoM2: 0, ipiPercent: 0,
 }
@@ -15,17 +17,17 @@ export default function ItensTable({
   itens,
   onChange,
 }: {
-  itens: Item[]
-  onChange: (itens: Item[]) => void
+  itens: ItemComId[]
+  onChange: (itens: ItemComId[]) => void
 }) {
   const input = 'border rounded px-2 py-1 w-full'
 
   function atualizar(idx: number, patch: Partial<Item>) {
-    onChange(itens.map((it, i) => (i === idx ? ({ ...it, ...patch } as Item) : it)))
+    onChange(itens.map((it, i) => (i === idx ? ({ ...it, ...patch } as ItemComId) : it)))
   }
   function trocarTipo(idx: number, tipo: Item['tipo']) {
     const base = tipo === 'm2' ? ITEM_M2_NOVO : ITEM_CHAPA_NOVO
-    onChange(itens.map((it, i) => (i === idx ? { ...base, nome: it.nome, ipiPercent: it.ipiPercent } : it)))
+    onChange(itens.map((it, i) => (i === idx ? { ...base, id: it.id, nome: it.nome, ipiPercent: it.ipiPercent } : it)))
   }
   function remover(idx: number) {
     onChange(itens.filter((_, i) => i !== idx))
@@ -36,10 +38,10 @@ export default function ItensTable({
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-semibold">Itens</h2>
         <div className="flex gap-2">
-          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_M2_NOVO }])}>
+          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_M2_NOVO, id: crypto.randomUUID() }])}>
             + Item por m²
           </button>
-          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_CHAPA_NOVO }])}>
+          <button type="button" className="border rounded px-3 py-1" onClick={() => onChange([...itens, { ...ITEM_CHAPA_NOVO, id: crypto.randomUUID() }])}>
             + Chapa inteira
           </button>
         </div>
@@ -47,7 +49,7 @@ export default function ItensTable({
 
       <div className="grid gap-4">
         {itens.map((item, idx) => (
-          <div key={idx} className="border rounded p-3 grid gap-2">
+          <div key={item.id} className="border rounded p-3 grid gap-2">
             <div className="flex items-center gap-2">
               <select
                 className="border rounded px-2 py-1"

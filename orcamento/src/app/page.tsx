@@ -1,3 +1,5 @@
+import OrcamentoEditor from '@/components/OrcamentoEditor'
+
 export default function Page() {
-  return <h1>Orçamentos — em construção</h1>;
+  return <OrcamentoEditor />
 }

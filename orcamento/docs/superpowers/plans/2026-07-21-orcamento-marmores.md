@@ -15,7 +15,7 @@
 - **Sem login e sem banco de dados.** Nenhuma dependência de Supabase/auth.
 - **Idioma pt-BR:** `<html lang="pt-BR">`, todo texto de UI em português, moeda em Real (R$) no formato brasileiro (`1.234,56`).
 - **Motor de cálculo = "Opção 1"** do spec: desconto reduz os produtos; frete/seguro/IPI incidem sobre os produtos **já com desconto** (fator `f` proporcional por item). Ver `docs/superpowers/specs/2026-07-21-orcamento-marmores-design.md`.
-- **Ambiente de execução:** o sandbox do agente não tem rede — comandos `npm install`, `npm run dev`, `npm run test`, `npm run build` devem ser executados pelo **usuário** no terminal dele (dica: prefixar com `! ` na sessão). O agente escreve os arquivos; o usuário roda e cola o resultado.
+- **Ambiente de execução:** o ambiente de ferramentas tem `npm` e rede funcionando e escreve direto no diretório do projeto — o implementador roda `npm install`/`test`/`build` ele mesmo (rótulos "USUÁRIO roda" nos passos são herança da primeira versão; podem ser executados pelo próprio agente). Só instalações globais/PATH ficam fora do alcance da máquina real.
 - **Todos os caminhos são relativos a `orcamento/`** (ex.: `orcamento/src/lib/calc.ts`).
 
 ---
@@ -535,8 +535,8 @@ import { formatBRL, formatNumero, parseNumero } from '@/lib/format'
 
 describe('formatBRL', () => {
   it('formata em Real brasileiro', () => {
-    expect(formatBRL(1234.5)).toBe('R$ 1.234,50')
-    expect(formatBRL(0)).toBe('R$ 0,00')
+    expect(formatBRL(1234.5)).toBe('R$ 1.234,50')
+    expect(formatBRL(0)).toBe('R$ 0,00')
   })
 })
 
@@ -557,7 +557,7 @@ describe('parseNumero', () => {
 })
 ```
 
-> Nota: `Intl.NumberFormat('pt-BR', { style: 'currency' })` usa espaço não separável (` `) entre "R$" e o número — por isso os testes usam ` `.
+> Nota: `Intl.NumberFormat` usa NBSP (U+00A0) entre "R$" e o numero; `semNbsp` normaliza para espaco comum, entao os testes comparam com espaco comum e o resultado fica deterministico.
 
 - [ ] **Step 2: Rodar e ver falhar (USUÁRIO roda)**
 
@@ -574,15 +574,23 @@ const brl = new Intl.NumberFormat('pt-BR', {
   currency: 'BRL',
 })
 
+// Intl usa NBSP (U+00A0) como separador; normalizamos para espaço comum
+// para o resultado ser determinístico e não vazar NBSP para a UI/PDF.
+function semNbsp(s: string): string {
+  return s.replace(/\u00A0/g, ' ')
+}
+
 export function formatBRL(valor: number): string {
-  return brl.format(Number.isFinite(valor) ? valor : 0)
+  return semNbsp(brl.format(Number.isFinite(valor) ? valor : 0))
 }
 
 export function formatNumero(valor: number, casas = 2): string {
-  return new Intl.NumberFormat('pt-BR', {
-    minimumFractionDigits: casas,
-    maximumFractionDigits: casas,
-  }).format(Number.isFinite(valor) ? valor : 0)
+  return semNbsp(
+    new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: casas,
+      maximumFractionDigits: casas,
+    }).format(Number.isFinite(valor) ? valor : 0),
+  )
 }
 
 export function parseNumero(texto: string): number {

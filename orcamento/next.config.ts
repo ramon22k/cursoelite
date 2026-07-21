@@ -1,19 +1,19 @@
 import type { NextConfig } from "next";
-import path from "path";
 
 // Este app vive na subpasta `orcamento/` de um repo que também tem outro app
-// Next.js (crm-app) na raiz, com seu próprio `package-lock.json` e um
-// `middleware.ts` que importa `@/lib/supabase/*`. Sem fixar a raiz, o Next
-// infere o repo pai como workspace e tenta compilar aquele middleware,
-// quebrando o build (inclusive na Vercel). Por isso `turbopack.root` fica
-// sempre apontado para esta pasta.
+// Next.js (crm-app) na raiz — com `package-lock.json` e um `middleware.ts` que
+// importa `@/lib/supabase/*`. Sem fixar a raiz, o Next infere o repo pai como
+// workspace e tenta compilar aquele middleware, quebrando o build.
 //
-// NÃO defina `outputFileTracingRoot` aqui: na Vercel isso conflita com o
-// diretório de saída e causa `ENOENT .next/package.json`. Deixe a Vercel
-// gerenciar o tracing — o aviso de "must have the same value" é inofensivo e
-// o build segue normalmente (a resolução de módulos usa `turbopack.root`).
+// Usamos `process.cwd()` (o diretório onde `next build` de fato roda = esta
+// pasta, tanto localmente quanto na Vercel com Root Directory = orcamento).
+// É mais confiável que `__dirname`, que num config compilado pode resolver
+// para outro caminho na Vercel e deixar de isolar o app pai.
+//
+// Não definimos `outputFileTracingRoot`: na Vercel ele conflita com o
+// diretório de saída e causa `ENOENT .next/package.json`.
 const nextConfig: NextConfig = {
-  turbopack: { root: path.resolve(__dirname) },
+  turbopack: { root: process.cwd() },
 };
 
 export default nextConfig;

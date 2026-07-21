@@ -10,6 +10,7 @@ import ItensTable, { type ItemComId } from '@/components/ItensTable'
 import AcrescimosForm from '@/components/AcrescimosForm'
 import RodapeForm, { type Rodape } from '@/components/RodapeForm'
 import ResumoTotais from '@/components/ResumoTotais'
+import OrcamentoDocumento from '@/components/OrcamentoDocumento'
 
 export type EstadoOrcamento = {
   numero: string
@@ -64,6 +65,12 @@ export default function OrcamentoEditor() {
           <label className="grid gap-1 text-sm">Data
             <input type="date" className={input} value={o.data} onChange={(e) => setO({ ...o, data: e.target.value })} />
           </label>
+          <button type="button" className="border rounded px-4 py-2 bg-black text-white" onClick={() => window.print()}>
+            Gerar PDF
+          </button>
+          <button type="button" className="border rounded px-4 py-2" onClick={() => setO(ESTADO_INICIAL)}>
+            Limpar
+          </button>
         </header>
 
         <EmpresaConfig empresa={empresa} onChange={setEmpresa} />
@@ -82,6 +89,8 @@ export default function OrcamentoEditor() {
       </div>
 
       <ResumoTotais totais={totais} />
+
+      <OrcamentoDocumento empresa={empresa} orcamento={o} totais={totais} />
     </main>
   )
 }

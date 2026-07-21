@@ -6,7 +6,7 @@ const brl = new Intl.NumberFormat('pt-BR', {
 // Intl usa NBSP (U+00A0) como separador; normalizamos para espaço comum
 // para o resultado ser determinístico e não vazar NBSP para a UI/PDF.
 function semNbsp(s: string): string {
-  return s.replace(/ /g, ' ')
+  return s.replace(/\u00A0/g, ' ')
 }
 
 export function formatBRL(valor: number): string {

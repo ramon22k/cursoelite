@@ -48,6 +48,7 @@ export default function OrcamentoDocumento({
           <tr className="border-b text-left">
             <th className="py-1">Item</th>
             <th className="py-1 text-right">Qtd/Medidas</th>
+            <th className="py-1 text-right">Valor do m²</th>
             <th className="py-1 text-right">Valor</th>
           </tr>
         </thead>
@@ -59,6 +60,9 @@ export default function OrcamentoDocumento({
                 {item.tipo === 'm2'
                   ? `${formatNumero(item.comprimento)}×${formatNumero(item.altura)} m · ${item.qtdChapas} ch · ${formatNumero(totais.itens[i]?.area ?? 0)} m²`
                   : `${item.qtd} chapa(s)`}
+              </td>
+              <td className="py-1 text-right">
+                {item.tipo === 'm2' ? formatBRL(item.precoM2) : '—'}
               </td>
               <td className="py-1 text-right">{formatBRL(totais.itens[i]?.valor ?? 0)}</td>
             </tr>
